@@ -1,0 +1,6 @@
+.env
+test/
+.files/
+.chainlit/
+__pycache__/
+docs/
