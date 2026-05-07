@@ -4,3 +4,5 @@ test/
 .chainlit/
 __pycache__/
 docs/
+old/
+*.log

@@ -5,7 +5,6 @@ import traceback
 from enum import Enum
 
 import sys
-import asyncio
 
 
 class LocalLLM(Enum):
@@ -17,7 +16,11 @@ def is_ollama_running():
     try:
         # モデル一覧を取得するAPI
         url = "http://localhost:11434/api/tags"
-        response = requests.get(url, timeout=1)
+        response = requests.get(
+            url = url, 
+            timeout=1,
+            proxies={"http": None, "https": None}  # プロキシを無効化
+            )
 
         # ステータスコード200なら起動中
         return response.status_code == 200
@@ -57,11 +60,15 @@ def start_ollama():
 def _query_ollama(prompt, model=LocalLLM.GEMMA2_2B.value):
     url = "http://localhost:11434/api/generate"
     try:
-        response = requests.post(url, json={
+        response = requests.post(
+            url = url, 
+            json={
             "model": model,
             "prompt": prompt,
             "stream": False
-        })
+            },
+            proxies={"http": None, "https": None}  # プロキシを無効化
+        )
         print(f"ollamaからの回答...\n{response.text}") 
 
         return response.json()["response"]
@@ -100,11 +107,6 @@ if __name__ == "__main__":
             print("終了します。")
             break
 
-        # prompt = "Hello, Ollama!"
-        # resp = asyncio.run(query_ollama(prompt=prompt))
-        # resp = threading.Thread(target=query_ollama, args=(prompt,))
         resp = query_ollama(prompt=resp)
-        # resp.start()
-        # resp.join()
 
         print(f"Ollamaの応答: {resp}")
